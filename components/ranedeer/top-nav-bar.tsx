@@ -2,6 +2,7 @@
 
 import {
   Bell,
+  ClipboardCheck,
   Eye,
   Flame,
   LogIn,
@@ -90,6 +91,15 @@ export function TopNavBar({
         </Link>
 
         <nav className="flex flex-wrap items-center gap-2">
+          <Link
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 font-bold text-sky-100 text-xs transition hover:bg-sky-500/25"
+            href="/test-prep"
+            title="Revise the topics on your school test"
+          >
+            <ClipboardCheck className="size-3.5 text-sky-300" />
+            <span>Test Prep</span>
+          </Link>
+
           <Link
             className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 px-3 py-1.5 font-bold text-violet-100 text-xs transition hover:bg-violet-500/25"
             href="/chat"

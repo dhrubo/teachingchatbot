@@ -19,6 +19,7 @@ import { useState } from "react";
 import { TopNavBar } from "@/components/ranedeer/top-nav-bar";
 import { getTopicBySlug } from "@/lib/curriculum/edexcel-1ma1";
 import type { AccountRole, EdexcelTier } from "@/lib/db/schema";
+import { getTestPrepQuizTitle } from "@/lib/test-prep/packs";
 import { cn } from "@/lib/utils";
 
 export type SerializedWatchedKid = {
@@ -719,6 +720,7 @@ export function GuardianDashboard({
                               {kid.recentQuizzes.map((q) => {
                                 const topicTitle =
                                   getTopicBySlug(q.topicSlug)?.title ??
+                                  getTestPrepQuizTitle(q.topicSlug) ??
                                   q.topicSlug;
                                 const clean = q.integrityFlags.length === 0;
                                 return (

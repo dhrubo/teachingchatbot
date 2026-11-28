@@ -1,5 +1,10 @@
 import { randomInt } from "node:crypto";
-import type { EdexcelTier, StoredQuizQuestion } from "@/lib/db/schema";
+import type {
+  EdexcelTier,
+  QuizAnswerFormat,
+  QuizGraphSpec,
+  StoredQuizQuestion,
+} from "@/lib/db/schema";
 
 export type PublicQuizQuestion = {
   index: number;
@@ -8,6 +13,10 @@ export type PublicQuizQuestion = {
   promptText: string;
   spokenPrompt: string;
   unit?: string;
+  /** Tap-to-fill options (multiple choice); never reveals which is correct. */
+  choices?: string[];
+  graph?: QuizGraphSpec;
+  answerFormat?: QuizAnswerFormat;
 };
 
 export function toPublicQuizQuestion(
@@ -20,6 +29,9 @@ export function toPublicQuizQuestion(
     promptText: q.promptText,
     spokenPrompt: q.spokenPrompt,
     unit: q.unit,
+    choices: q.choices,
+    graph: q.graph,
+    answerFormat: q.answerFormat,
   };
 }
 

@@ -3,6 +3,7 @@
 import {
   Award,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   Flame,
   Gamepad2,
@@ -24,6 +25,11 @@ import type {
   EdexcelTier,
   ExplanationLens,
 } from "@/lib/db/schema";
+import {
+  countSkills,
+  DEFAULT_TEST_PREP_PACK_ID,
+  getTestPrepPack,
+} from "@/lib/test-prep/packs";
 import { cn } from "@/lib/utils";
 
 type TopicProgressView = {
@@ -49,6 +55,8 @@ export type EdexcelDashboardProps = {
   progressBySlug: Record<string, TopicProgressView>;
   quizScoresBySlug: Record<string, BestQuizScoreSummary>;
 };
+
+const featuredTestPack = getTestPrepPack(DEFAULT_TEST_PREP_PACK_ID);
 
 export function EdexcelDashboard({
   learner,
@@ -180,6 +188,38 @@ export function EdexcelDashboard({
             ) : null}
           </div>
         </section>
+
+        {/* School test revision area (topics from the class topic sheet) */}
+        {featuredTestPack ? (
+          <Link
+            className="glass-panel group flex flex-col gap-3 rounded-2xl border border-sky-400/30 bg-gradient-to-r from-sky-500/15 via-slate-900/60 to-violet-600/15 p-4 transition hover:border-sky-300/60 sm:flex-row sm:items-center sm:justify-between"
+            href={`/test-prep/${featuredTestPack.id}`}
+          >
+            <div className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/25 text-sky-200">
+                <ClipboardCheck className="size-5" />
+              </span>
+              <div className="space-y-0.5">
+                <div className="font-bold text-sm text-white sm:text-base">
+                  {featuredTestPack.title}
+                </div>
+                <div className="text-slate-300 text-xs">
+                  {featuredTestPack.sittings
+                    .map((s) => `${s.label} (${s.classes.join(", ")})`)
+                    .join(" · ")}
+                </div>
+                <div className="text-[11px] text-sky-200/80">
+                  {featuredTestPack.groups.length} topics ·{" "}
+                  {countSkills(featuredTestPack)} skills · fresh-number practice
+                  · full mock test
+                </div>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 px-4 py-2 font-bold text-white text-xs shadow-sm transition group-hover:brightness-110">
+              Revise for the test →
+            </span>
+          </Link>
+        ) : null}
 
         {/* Compact Ask-Anything Maths Chat + Game Quest Bar */}
         <form

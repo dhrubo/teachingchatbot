@@ -170,6 +170,32 @@ export const tutorSession = pgTable("RanedeerTutorSession", {
 
 export type TutorSessionRecord = InferSelectModel<typeof tutorSession>;
 
+/**
+ * How a quiz answer is graded. Omitted / "math" uses the general numeric +
+ * spoken-maths checker; the structured formats need stricter rules (e.g. a
+ * ratio must be fully simplified, a prime factorisation must not just be the
+ * original number).
+ */
+export type QuizAnswerFormat =
+  | "math"
+  | "text"
+  | "ratio"
+  | "fraction"
+  | "inequality"
+  | "integer-list"
+  | "prime-factors";
+
+export type QuizGraphSpec = {
+  kind: "distance-time";
+  xLabel: string;
+  yLabel: string;
+  xMax: number;
+  yMax: number;
+  xStep: number;
+  yStep: number;
+  points: [number, number][];
+};
+
 export type StoredQuizQuestion = {
   index: number;
   difficultyLabel: string;
@@ -181,6 +207,8 @@ export type StoredQuizQuestion = {
   acceptedVariants?: string[];
   unit?: string;
   workedSolution: string;
+  answerFormat?: QuizAnswerFormat;
+  graph?: QuizGraphSpec;
   roundType?: QuizGameRoundType;
   choices?: string[];
   workingLines?: string[];
