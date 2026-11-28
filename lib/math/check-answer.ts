@@ -16,10 +16,15 @@ export type MathAnswerCheckResult = {
   roundingHint?: string;
 };
 
+// Units a learner may type after a number ("94 cm²", "45km/h", "2.5 hours").
+const TRAILING_UNIT =
+  /(\d)\s*(?:km\/h|kmh|mph|m\/s|(?:mm|cm|m|km)(?:\^?[23²³])?|kg|g|ml|litres?|l|hours?|hrs?|h|minutes?|mins?|seconds?|secs?|s|years?|yrs?|degrees|°|pounds?)$/;
+
 function stripFormatting(raw: string): string {
   let cleaned = raw
     .trim()
     .toLowerCase()
+    .replace(/[−–]/g, "-")
     .replace(/[£$€,\s]/g, "")
     .replace(/^(?:[a-z]=)/, "")
     .replace(/\.$/, "");
@@ -34,8 +39,10 @@ function parseNumericValue(raw: string): number | null {
   const trimmed = raw
     .trim()
     .toLowerCase()
+    .replace(/[−–]/g, "-")
     .replace(/[£$€,]/g, "")
     .replace(/^(?:[a-z]\s*=\s*)/, "")
+    .replace(TRAILING_UNIT, "$1")
     .replace(/\b(?:pounds|pound|cm|mm|m|km|kg|g|seconds|s|degrees|°)\b/g, "")
     .trim();
 

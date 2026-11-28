@@ -996,3 +996,12 @@ The app is a **teen-friendly, gamified Year 8/9 UK maths tutor** ("Duolingo for 
   - Added pause-weighted word timing (`tokenizeScriptWords`, `getPrintedScriptFrame`) driven at 60fps by `audio.currentTime / audio.duration` (and `onboundary` on browser fallback) so the spoken script prints word-by-word on screen in lockstep with Jori's voice across Tutorials, Ask & Play Chat, 5-Round Games, Quizzes, Warmup, and `/settings` Preview.
 
 
+
+---
+
+## 2026-11-28 — Year 9 Autumn Test Prep Area
+
+- **School test revision hub (`/test-prep`, `app/test-prep/**`, `components/test-prep/*`):** A dedicated area built from the class "Year 9 – Autumn Term – Topic List" sheet: 7 topic blocks (Properties of Numbers, Ratio, Percentage, Area & Volume, Equations/Inequalities, Speed-Distance-Time, Similar Shapes) and 26 sub-skills, each with a 5-question fresh-number drill, a per-topic quiz, a 15-question full mock, a class picker with exam-date countdown (Thu 3 Dec / Mon 7 Dec), a readiness meter, and the teacher's video/worksheet links from the sheet.
+- **Deterministic skill generators (`lib/test-prep/generators/*`, `lib/test-prep/quiz-builder.ts`):** Template-based, no LLM calls. Packs are client-safe metadata (`lib/test-prep/packs.ts`, `year9-autumn.ts`); attempts are stored under `topicSlug = "test:<packId>:<quizId>"`, reusing `RanedeerQuizAttempt`, XP/streaks and Watcher views with no schema migration.
+- **Structured answer grading (`lib/math/check-structured-answer.ts`, `lib/quiz/check-quiz-answer.ts`):** New optional `answerFormat` on quiz questions — `ratio` (must be fully simplified), `fraction` (simplest form, no decimals), `inequality`, `integer-list`, `prime-factors` (rejects the original number / composite factors) and `text` (multiple choice). The numeric checker now also accepts trailing units (`94cm²`, `45 km/h`) and the typographic minus.
+- **Quiz UI (`components/quiz/anti-cheat-quiz.tsx`):** Tap-to-fill multiple-choice options, SVG distance–time graphs (`components/test-prep/distance-time-graph.tsx`), format-specific placeholders and unit suffixes.

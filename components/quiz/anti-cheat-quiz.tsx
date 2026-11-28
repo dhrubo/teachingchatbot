@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DistanceTimeGraph } from "@/components/test-prep/distance-time-graph";
 import { LivePodcastScript } from "@/components/voice/live-podcast-script";
 import { useVoiceEngine } from "@/components/voice/use-voice-engine";
 import type { PublicQuizQuestion } from "@/lib/quiz/procedural-generator";
@@ -54,11 +55,27 @@ type StepFeedback = {
   nextIndex: number;
 };
 
+const ANSWER_PLACEHOLDERS: Partial<
+  Record<NonNullable<PublicQuizQuestion["answerFormat"]>, string>
+> = {
+  ratio: "Type a ratio, e.g. 2:3 or 1:2.5",
+  fraction: "Type a fraction, e.g. 3/11",
+  inequality: "Type an inequality, e.g. x > 4 or x <= -2",
+  "integer-list": "List the integers, e.g. -1, 0, 1, 2",
+  "prime-factors": "e.g. 2^3 x 3 x 5 (use x for ×, ^ for powers)",
+  text: "Type your answer or tap an option above",
+};
+
+const DEFAULT_PLACEHOLDER =
+  "Type your answer (e.g. 1.06 or 7/12) or tap Speak...";
+
 type AntiCheatQuizProps = {
   topicSlug: string;
   topicTitle: string;
   speechSpeed: string;
   onBackToTutorial: () => void;
+  /** Label for the button that leaves the finished quiz. */
+  backLabel?: string;
   onQuizCompleted?: (update: {
     currentStreak: number;
     xpEarned: number;
@@ -70,6 +87,7 @@ export function AntiCheatQuiz({
   topicTitle,
   speechSpeed,
   onBackToTutorial,
+  backLabel = "Back to Step 1: Voice Tutorial",
   onQuizCompleted,
 }: AntiCheatQuizProps) {
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -325,7 +343,7 @@ export function AntiCheatQuiz({
       <div className="glass-panel flex flex-col items-center justify-center gap-3 rounded-2xl p-10 text-center">
         <RefreshCw className="size-6 animate-spin text-emerald-400" />
         <p className="font-semibold text-slate-200 text-sm">
-          Generating 5 randomized No-Cheat GCSE questions for {topicTitle}...
+          Generating fresh No-Cheat questions for {topicTitle}...
         </p>
       </div>
     );
@@ -348,7 +366,7 @@ export function AntiCheatQuiz({
             <p className="text-slate-300 text-xs">
               {summary.scorePercent >= 80
                 ? "Passed with flying colours! Try another topic or challenge yourself with fresh numbers."
-                : "Review the worked methods below, revisit the Voice Tutorial if needed, and try a fresh set of numbers!"}
+                : "Review the worked methods below, revisit the lesson if needed, and try a fresh set of numbers!"}
             </p>
           </div>
 
@@ -436,7 +454,7 @@ export function AntiCheatQuiz({
             onClick={onBackToTutorial}
             type="button"
           >
-            Back to Step 1: Voice Tutorial
+            {backLabel}
           </button>
         </div>
       </section>
@@ -536,6 +554,30 @@ export function AntiCheatQuiz({
             </p>
           </div>
 
+          {question.graph ? <DistanceTimeGraph spec={question.graph} /> : null}
+
+          {question.choices && question.choices.length > 0 && !stepFeedback ? (
+            <div className="flex flex-wrap gap-2">
+              {question.choices.map((choice) => (
+                <button
+                  aria-pressed={answerInput === choice}
+                  className={cn(
+                    "rounded-xl border px-3.5 py-2 font-semibold text-sm transition",
+                    answerInput === choice
+                      ? "border-emerald-400 bg-emerald-500/25 text-emerald-50"
+                      : "border-white/15 bg-white/5 text-slate-100 hover:bg-white/10"
+                  )}
+                  disabled={submitting}
+                  key={choice}
+                  onClick={() => setAnswerInput(choice)}
+                  type="button"
+                >
+                  {choice}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           {hintText ? (
             <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-amber-100 text-xs">
               <strong>Method Clue:</strong> {hintText}
@@ -603,15 +645,25 @@ export function AntiCheatQuiz({
                 <input
                   autoComplete="off"
                   className={cn(
-                    "w-full rounded-xl border border-white/15 bg-slate-900/90 py-3 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none",
-                    question.unit === "£" ? "pl-8" : "pl-4"
+                    "w-full rounded-xl border border-white/15 bg-slate-900/90 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none",
+                    question.unit === "£" ? "pl-8" : "pl-4",
+                    question.unit && question.unit !== "£" ? "pr-20" : "pr-4"
                   )}
                   disabled={submitting}
                   onChange={(e) => setAnswerInput(e.target.value)}
                   onPaste={handlePasteBlocked}
-                  placeholder="Type your answer (e.g. 1.06 or 7/12) or tap Speak..."
+                  placeholder={
+                    (question.answerFormat &&
+                      ANSWER_PLACEHOLDERS[question.answerFormat]) ||
+                    DEFAULT_PLACEHOLDER
+                  }
                   value={answerInput}
                 />
+                {question.unit && question.unit !== "£" ? (
+                  <span className="pointer-events-none absolute right-3.5 font-semibold text-slate-400 text-xs">
+                    {question.unit}
+                  </span>
+                ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

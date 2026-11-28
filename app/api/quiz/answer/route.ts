@@ -12,7 +12,7 @@ import {
 } from "@/lib/db/queries/quizzes";
 import { ChatbotError } from "@/lib/errors";
 import { ensureLearnerCookie } from "@/lib/learner-session";
-import { checkMathAnswer } from "@/lib/math/check-answer";
+import { checkQuizAnswer } from "@/lib/quiz/check-quiz-answer";
 import { toPublicQuizQuestion } from "@/lib/quiz/procedural-generator";
 import {
   computeUpdatedStreak,
@@ -94,11 +94,7 @@ export async function POST(request: Request) {
       ).toResponse();
     }
 
-    const check = checkMathAnswer({
-      learnerInput: rawAnswer,
-      canonicalAnswer: currentQ.canonicalAnswer,
-      acceptedVariants: currentQ.acceptedVariants,
-    });
+    const check = checkQuizAnswer(currentQ, rawAnswer);
 
     if (check.needsClarification && check.clarificationPrompt) {
       await saveQuizAttemptProgress(attempt);
